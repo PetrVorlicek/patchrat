@@ -1,0 +1,6 @@
+# Debian Security Advisories (DSA) and Debian LTS Advisories (DLA), from OSV.dev.
+description = "Debian security advisories (DSA, DLA)"
+format = "osv"
+url = "https://osv-vulnerabilities.storage.googleapis.com/Debian"
+id_prefixes = ["DSA-", "DLA-"]
+enabled = true

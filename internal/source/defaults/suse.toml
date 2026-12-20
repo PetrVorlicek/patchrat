@@ -1,0 +1,6 @@
+# SUSE and openSUSE security updates (SUSE-SU, openSUSE-SU), from OSV.dev.
+description = "SUSE / openSUSE security updates"
+format = "osv"
+url = "https://osv-vulnerabilities.storage.googleapis.com/SUSE"
+id_prefixes = ["SUSE-SU-", "openSUSE-SU-"]
+enabled = true

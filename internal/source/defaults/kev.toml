@@ -1,0 +1,6 @@
+# CISA Known Exploited Vulnerabilities: vulnerabilities attackers are using now.
+# Published by CISA in its own GitHub repository (github.com/cisagov/kev-data).
+description = "CISA Known Exploited Vulnerabilities"
+format = "kev"
+url = "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json"
+enabled = true

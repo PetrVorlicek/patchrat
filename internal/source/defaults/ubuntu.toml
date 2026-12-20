@@ -1,0 +1,7 @@
+# Ubuntu Security Notices (USN), from the OSV.dev data bucket.
+# id_prefixes keeps only the notices (USN-*), not the per-CVE tracking records.
+description = "Ubuntu Security Notices (USN)"
+format = "osv"
+url = "https://osv-vulnerabilities.storage.googleapis.com/Ubuntu"
+id_prefixes = ["USN-"]
+enabled = true
