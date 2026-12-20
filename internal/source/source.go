@@ -149,6 +149,9 @@ type Result struct {
 	Items   []Item               // items published since Since that are new or changed, newest first
 	Changed int                  // entries changed since Since, including re-stamped old ones (osv only)
 	Old     map[string]time.Time // osv only: IDs found to be old, with their index time
+	// Exploited lists every CVE in a kev catalogue, however old, so advisories
+	// that fix one can be flagged.
+	Exploited []string
 }
 
 // Fetch returns the items of s that are newer than opt.Since.
@@ -161,7 +164,7 @@ func Fetch(ctx context.Context, c *http.Client, s Source, opt Options) (Result, 
 	case FormatOSV:
 		r, err = fetchOSV(ctx, c, s, opt)
 	case FormatKEV:
-		r.Items, err = fetchKEV(ctx, c, s, opt.Since)
+		r.Items, r.Exploited, err = fetchKEV(ctx, c, s, opt.Since)
 		r.Changed = len(r.Items)
 	case FormatRSS:
 		r.Items, err = fetchRSS(ctx, c, s, opt.Since)

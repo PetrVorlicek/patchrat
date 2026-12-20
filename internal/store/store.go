@@ -42,29 +42,40 @@ func Home(flag string) (string, error) {
 // SourcesDir is where source files live.
 func SourcesDir(home string) string { return filepath.Join(home, "sources") }
 
+// cacheVersion changes when what is stored per item changes; older caches
+// are dropped and fetched again.
+const cacheVersion = 3
+
 // Cache is the stored state of one source.
 type Cache struct {
+	Version  int           `json:"version"`
 	Source   string        `json:"source"`
 	SyncedAt time.Time     `json:"synced_at"`
 	Items    []source.Item `json:"items"`
 	// Old remembers IDs known to be published before the window (with the
 	// time they were last seen changing), so they are not downloaded again.
 	Old map[string]time.Time `json:"old,omitempty"`
+	// Exploited is every CVE in a kev source's catalogue (kev sources only).
+	Exploited []string `json:"exploited,omitempty"`
 }
 
 func cachePath(home, name string) string { return filepath.Join(home, "cache", name+".json") }
 
 // LoadCache returns the cache for name, or an empty one if there is none yet.
 func LoadCache(home, name string) (Cache, error) {
-	c := Cache{Source: name}
+	empty := Cache{Version: cacheVersion, Source: name}
 	b, err := os.ReadFile(cachePath(home, name))
 	if errors.Is(err, os.ErrNotExist) {
-		return c, nil
+		return empty, nil
 	}
 	if err != nil {
-		return c, err
+		return empty, err
 	}
-	return c, json.Unmarshal(b, &c)
+	var c Cache
+	if err := json.Unmarshal(b, &c); err != nil || c.Version != cacheVersion {
+		return empty, nil // unreadable or from another version: start over
+	}
+	return c, nil
 }
 
 // Known maps cached item IDs to their modified time.

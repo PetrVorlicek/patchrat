@@ -1,0 +1,166 @@
+# Product aliases: how a product you run is named in each kind of source.
+#
+#   packages  package names in distro and OSV advisories; "*" matches anything
+#   keywords  words matched in CISA KEV vendor/product names and in RSS titles
+#             and summaries (case-insensitive, whole words)
+#   collapse  report as one line unless something is exploited (very noisy products)
+#
+# A product you add to your profile that is not listed here is matched by its
+# own name, as a package name and as a keyword. Edit this file freely.
+
+[linux-kernel]
+packages = ["linux", "linux-*", "kernel-default", "kernel-source", "kernel-rt", "kernel-azure", "kernel-64kb", "kernel-firmware*"]
+keywords = ["linux kernel"]
+collapse = true
+
+[openssh]
+packages = ["openssh", "openssh-*"]
+keywords = ["openssh"]
+
+[openssl]
+packages = ["openssl", "openssl-*", "openssl3"]
+keywords = ["openssl"]
+
+[glibc]
+packages = ["glibc", "glibc-*"]
+keywords = ["glibc", "gnu c library"]
+
+[sudo]
+packages = ["sudo"]
+keywords = ["sudo"]
+
+[systemd]
+packages = ["systemd"]
+keywords = ["systemd"]
+
+[curl]
+packages = ["curl"]
+keywords = ["curl", "libcurl"]
+
+[git]
+packages = ["git"]
+keywords = ["git"]
+
+[bind]
+packages = ["bind9", "bind"]
+keywords = ["isc bind", "bind 9"]
+
+[samba]
+packages = ["samba"]
+keywords = ["samba"]
+
+[qemu]
+packages = ["qemu", "qemu-*"]
+keywords = ["qemu"]
+
+[libvirt]
+packages = ["libvirt"]
+keywords = ["libvirt"]
+
+[docker]
+packages = ["docker", "docker.io", "docker-ce", "moby-engine"]
+keywords = ["docker", "moby"]
+
+[containerd]
+packages = ["containerd", "containerd.io"]
+keywords = ["containerd"]
+
+[runc]
+packages = ["runc"]
+keywords = ["runc"]
+
+[kubernetes]
+packages = ["kubernetes", "kubernetes1*", "kubectl", "kubelet"]
+keywords = ["kubernetes"]
+
+[k3s]
+packages = ["k3s"]
+keywords = ["k3s"]
+
+[helm]
+packages = ["helm"]
+keywords = ["helm"]
+
+[traefik]
+packages = ["traefik"]
+keywords = ["traefik"]
+
+[postgresql]
+packages = ["postgresql", "postgresql-*", "postgresql1*"]
+keywords = ["postgresql", "postgres"]
+
+[mysql]
+packages = ["mysql", "mysql-*", "mysql8*"]
+keywords = ["mysql"]
+
+[mariadb]
+packages = ["mariadb", "mariadb-*"]
+keywords = ["mariadb"]
+
+[redis]
+packages = ["redis", "redis7", "redis-*"]
+keywords = ["redis"]
+
+[valkey]
+packages = ["valkey"]
+keywords = ["valkey"]
+
+[elasticsearch]
+packages = ["elasticsearch"]
+keywords = ["elasticsearch"]
+
+[kibana]
+packages = ["kibana"]
+keywords = ["kibana"]
+
+[rabbitmq]
+packages = ["rabbitmq-server"]
+keywords = ["rabbitmq"]
+
+[nginx]
+packages = ["nginx"]
+keywords = ["nginx"]
+
+[apache-httpd]
+packages = ["apache2", "apache2-*", "httpd"]
+keywords = ["apache http server", "httpd"]
+
+[haproxy]
+packages = ["haproxy"]
+keywords = ["haproxy"]
+
+[grafana]
+packages = ["grafana"]
+keywords = ["grafana"]
+
+[prometheus]
+packages = ["prometheus", "golang-github-prometheus-prometheus"]
+keywords = ["prometheus"]
+
+[nodejs]
+packages = ["nodejs", "nodejs*"]
+keywords = ["node.js", "nodejs"]
+
+[python]
+packages = ["python3", "python3.*", "python31*"]
+keywords = ["cpython"]
+
+[php]
+packages = ["php", "php8.*", "php8*"]
+keywords = ["php"]
+
+[openjdk]
+packages = ["openjdk-*", "java-*-openjdk*"]
+keywords = ["openjdk", "java se"]
+
+[exim]
+packages = ["exim4", "exim"]
+keywords = ["exim"]
+
+[postfix]
+packages = ["postfix"]
+keywords = ["postfix"]
+
+[vim]
+packages = ["vim"]
+keywords = ["vim"]

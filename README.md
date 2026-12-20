@@ -4,11 +4,27 @@ patchrat tells you what you need to patch.
 
 It reads vulnerability sources (CISA's list of exploited vulnerabilities,
 Ubuntu, Debian and SUSE security advisories, and any feeds you add), keeps the
-last 7 days in a small local cache, and reports what is new. Each person keeps
-their own sources and, soon, a profile of what they run.
+last 7 days in a small local cache, matches them against a profile of what you
+run, and tells you what is new, grouped by what to update:
 
-> **Status:** early. Phase 1 (sources and sync) works. Matching against your
-> stack (`check`), the TUI, Slack/email and `scan` come next; see the roadmap.
+```
+patchrat · 7 new findings since 2026-12-19 07:17 · ~/.config/patchrat/profile.toml
+
+!! grafana  EXPLOITED
+   CVE-2025-4123        2026-12-16  Grafana Cross-Site Scripting and Open Redirect Vulnerability  [exploited]
+
+ ! redis  high
+   USN-9828-1           2026-12-16  redis vulnerabilities  → ubuntu:22.04 redis 5:6.0.16-1ubuntu1.2+esm3 (+1)
+
+   nginx  medium
+   USN-9796-1           2026-12-14  nginx vulnerabilities  → ubuntu:22.04 nginx 1.18.0-6ubuntu14.25 (+1)
+
+   linux-kernel: 2 new advisories (DLA-4991-1, DLA-4989-1); update when convenient
+
+Nothing new: containerd, glibc, haproxy, openssh, openssl, postgresql, ...
+```
+
+Each person (or each repository) has their own profile.
 
 ## Principles
 
@@ -31,25 +47,60 @@ go install github.com/PetrVorlicek/patchrat/cmd/patchrat@latest
 ## Use
 
 ```sh
-patchrat sync                 # download the last 7 days from enabled sources
-patchrat source list          # see your sources
-patchrat source test ubuntu   # fetch once and show a sample, saves nothing
+patchrat profile add ubuntu:24.04 debian:12 nginx postgresql linux-kernel
+patchrat check                # sync, then report what is new since the last check
 patchrat --help               # everything else
 ```
 
-A first `sync` takes about 10 seconds. Later ones only fetch what changed and
-usually take one or two.
+`check` remembers what it reported, so the next run shows only what is new.
+It never looks back more than 7 days. To look again without changing that:
+`patchrat check --all` or `patchrat check --since 3d`.
+
+Exit codes of `check`: `0` nothing new, `10` new findings, `1` error.
+
+### The profile
+
+```sh
+patchrat search postgres                 # find names to use
+patchrat profile                         # show it
+patchrat profile add sles:15-sp6 redis   # systems have a colon, products don't
+patchrat profile rm redis
+patchrat profile add --keyword "acme portal"
+patchrat profile mute CVE-2026-1234
+patchrat profile set min_severity high   # low, medium, high, critical, none
+patchrat profile set exploited_only true
+patchrat explain USN-9886-1              # why does this match (or not)?
+```
+
+- **Systems** are distro releases: `ubuntu:24.04`, `debian:12`,
+  `sles:15-sp6`, `opensuse-leap:15.6`, or any OSV ecosystem like
+  `alpine:v3.20`. Distro advisories only match releases you list.
+- **Products** are what you run. `<home>/aliases.toml` says how each is named
+  in advisories (packages) and in KEV and feeds (keywords); edit it freely.
+  A product without an alias is matched by its own name.
+- **Exploited** vulnerabilities always come first. An advisory is marked
+  exploited when it fixes any CVE in CISA's catalogue, however old.
+- **Severity** comes from the advisory where it has one (Ubuntu does; Debian
+  and SUSE advisories don't). `min_severity` never hides advisories without a
+  severity, and never hides exploited ones.
+- The Linux kernel produces many advisories; it is shown as one line unless
+  something in it is exploited (`collapse = true` in the aliases).
+
+Which profile: `--profile <file>`, else `$PATCHRAT_PROFILE`, else
+`./patchrat.toml` if it exists (so a repository can carry its own), else
+`<home>/profile.toml`.
 
 ### Daily runs
 
-patchrat never schedules itself. If you want a daily sync, add a line to your
+patchrat never schedules itself. If you want a daily check, add a line to your
 own crontab (`crontab -e`):
 
 ```cron
-17 7 * * * patchrat sync >/dev/null
+17 7 * * * patchrat check
 ```
 
-Remove the line to stop.
+cron mails you the output if your system is set up for it. Remove the line to
+stop.
 
 ## Sources
 
@@ -103,8 +154,11 @@ Everything lives in one folder: `patchrat home` prints it. By default it is
 pass `--home` to use another.
 
 ```
+<home>/profile.toml      what you run (unless you use another profile file)
+<home>/aliases.toml      how products are named in sources
 <home>/sources/*.toml    your sources
 <home>/cache/*.json      the last 7 days per source
+<home>/state/*.json      what check already reported, per profile
 ```
 
 To uninstall, delete that folder and the `patchrat` binary.
@@ -112,18 +166,21 @@ To uninstall, delete that folder and the `patchrat` binary.
 ## For scripts and agents
 
 - `--json` on any command prints exactly one JSON document on stdout.
-- Exit codes: `0` success, `1` error. With `--json`, errors are also printed
-  as `{"error": "..."}` on stdout.
+- Exit codes: `0` success, `1` error; `check` exits `10` when there are new
+  findings. With `--json`, errors are also printed as `{"error": "..."}`.
 - `sync` keeps going when one source fails, reports it, and exits `1`.
+  `check` reports failed sources under `warnings` and runs on the cache.
+- Everything the TUI does is also a command.
+- [`skills/patchrat/SKILL.md`](skills/patchrat/SKILL.md) teaches an agent to
+  use patchrat. Copy it into your agent's skills folder (for Claude Code:
+  `~/.claude/skills/patchrat/SKILL.md`).
 
 ## Roadmap
 
 1. **Sources and sync** (done).
-2. **Profile and `check`**: describe what you run; get a short "what to
-   update" report of what is new since the last run (7 days at most).
-   Exploited vulnerabilities first; the kernel is collapsed into one line.
-3. **Agent-friendly CLI**: `search`, `profile`, `explain`, stable JSON,
-   exit code for "new findings", and a `SKILL.md`.
+2. **Profile and `check`** (done).
+3. **Agent-friendly CLI**: `search`, `profile`, `explain`, JSON, exit codes,
+   `SKILL.md` (done).
 4. **TUI**: search, pick and filter what you run.
 5. **Outputs**: Slack and email (secrets only from environment variables),
    optional RSS file.

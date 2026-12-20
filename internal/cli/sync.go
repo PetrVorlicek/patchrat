@@ -99,6 +99,9 @@ func (a *app) syncOne(cmd *cobra.Command, s source.Source, cutoff time.Time) syn
 		res, err = source.Fetch(cmd.Context(), a.client, s, source.Options{Since: cutoff, Known: c.Known(), Old: c.Old})
 		// Keep whatever arrived, even if some downloads failed.
 		r.New = c.Merge(res.Items, res.Old, cutoff)
+		if err == nil && res.Exploited != nil {
+			c.Exploited = res.Exploited
+		}
 		c.SyncedAt = a.now()
 		if serr := store.SaveCache(a.home, c); err == nil {
 			err = serr

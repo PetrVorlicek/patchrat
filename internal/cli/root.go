@@ -3,6 +3,7 @@ package cli
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -21,8 +22,15 @@ var Version = "dev"
 const rootLong = `patchrat tells you what you need to patch.
 
 It reads vulnerability sources (CISA KEV, Ubuntu/Debian/SUSE advisories, and
-any feeds you add), keeps the last 7 days of items in a local cache, and
-reports what is new.
+any feeds you add), keeps the last 7 days of items in a local cache, matches
+them against a profile of what you run, and reports what is new, grouped by
+what to update.
+
+Start:
+  patchrat profile add ubuntu:24.04 nginx postgresql linux-kernel
+  patchrat check
+
+Or pick things interactively: patchrat tui
 
 patchrat NEVER runs in the background. Every command does its job and exits.
 There is no daemon, no service, no scheduled job, no auto-update and no
@@ -33,14 +41,16 @@ All files live in one folder (see "patchrat home"). Delete it to remove every
 trace of patchrat.
 
 For scripts and agents: every command accepts --json and then prints exactly
-one JSON document on stdout. Exit codes: 0 success, 1 error.`
+one JSON document on stdout. Exit codes: 0 success, 1 error, and for check
+10 when there are new findings.`
 
 type app struct {
-	home    string
-	asJSON  bool
-	out     io.Writer
-	client  *http.Client
-	nowFunc func() time.Time
+	home        string
+	profileFlag string
+	asJSON      bool
+	out         io.Writer
+	client      *http.Client
+	nowFunc     func() time.Time
 }
 
 func (a *app) now() time.Time { return a.nowFunc().UTC() }
@@ -86,7 +96,8 @@ func New(out io.Writer) *cobra.Command {
 	root.SetOut(out)
 	root.PersistentFlags().StringVar(&homeFlag, "home", "", "folder for all patchrat files (default $"+store.EnvHome+", else ~/.config/patchrat)")
 	root.PersistentFlags().BoolVar(&a.asJSON, "json", false, "print one JSON document on stdout (for scripts and agents)")
-	root.AddCommand(homeCmd(a), syncCmd(a), sourceCmd(a))
+	root.PersistentFlags().StringVar(&a.profileFlag, "profile", "", "profile file (default $"+envProfile+", else ./patchrat.toml if present, else <home>/profile.toml)")
+	root.AddCommand(checkCmd(a), profileCmd(a), searchCmd(a), explainCmd(a), syncCmd(a), sourceCmd(a), homeCmd(a))
 	return root
 }
 
@@ -95,6 +106,10 @@ func Main(args []string) int {
 	root := New(os.Stdout)
 	root.SetArgs(args)
 	if err := root.Execute(); err != nil {
+		var code exitCode
+		if errors.As(err, &code) {
+			return int(code)
+		}
 		if f := root.PersistentFlags().Lookup("json"); f != nil && f.Value.String() == "true" {
 			json.NewEncoder(os.Stdout).Encode(map[string]string{"error": err.Error()})
 		}

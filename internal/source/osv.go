@@ -235,6 +235,15 @@ type osvRecord struct {
 		Ranges []struct {
 			Events []map[string]string `json:"events"`
 		} `json:"ranges"`
+		DatabaseSpecific struct {
+			CVEsMap struct { // Ubuntu: per-CVE severities
+				CVEs []struct {
+					Severity []struct {
+						Score string `json:"score"`
+					} `json:"severity"`
+				} `json:"cves"`
+			} `json:"cves_map"`
+		} `json:"database_specific"`
 	} `json:"affected"`
 	References []struct {
 		Type string `json:"type"`
@@ -276,9 +285,21 @@ func (r osvRecord) item() (Item, bool) {
 			it.Aliases = append(it.Aliases, a)
 		}
 	}
+	sev := map[string]bool{}
+	addSev := func(score string) {
+		if score != "" && !sev[score] {
+			sev[score] = true
+			it.Severity = append(it.Severity, score)
+		}
+	}
 	for _, s := range r.Severity {
-		if s.Score != "" {
-			it.Severity = append(it.Severity, s.Score)
+		addSev(s.Score)
+	}
+	for _, a := range r.Affected {
+		for _, c := range a.DatabaseSpecific.CVEsMap.CVEs {
+			for _, s := range c.Severity {
+				addSev(s.Score)
+			}
 		}
 	}
 	for _, ref := range r.References {

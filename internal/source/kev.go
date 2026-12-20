@@ -21,21 +21,26 @@ type kevCatalog struct {
 	} `json:"vulnerabilities"`
 }
 
-func fetchKEV(ctx context.Context, c *http.Client, s Source, since time.Time) ([]Item, error) {
+// fetchKEV returns the entries added since since, and every CVE in the catalogue.
+func fetchKEV(ctx context.Context, c *http.Client, s Source, since time.Time) ([]Item, []string, error) {
 	body, err := get(ctx, c, s.URL)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer body.Close()
 	var cat kevCatalog
 	if err := json.NewDecoder(body).Decode(&cat); err != nil {
-		return nil, fmt.Errorf("%s: %w", s.URL, err)
+		return nil, nil, fmt.Errorf("%s: %w", s.URL, err)
 	}
-	var items []Item
+	var (
+		items []Item
+		all   []string
+	)
 	for _, v := range cat.Vulnerabilities {
+		all = append(all, v.CVE)
 		added, err := time.Parse("2006-01-02", v.DateAdded)
 		if err != nil {
-			return nil, fmt.Errorf("%s: %s: bad dateAdded %q", s.URL, v.CVE, v.DateAdded)
+			return nil, nil, fmt.Errorf("%s: %s: bad dateAdded %q", s.URL, v.CVE, v.DateAdded)
 		}
 		if added.Before(since.Truncate(24 * time.Hour)) {
 			continue
@@ -51,5 +56,5 @@ func fetchKEV(ctx context.Context, c *http.Client, s Source, since time.Time) ([
 			Affected:  []Affected{{Vendor: v.Vendor, Package: v.Product}},
 		})
 	}
-	return items, nil
+	return items, all, nil
 }
