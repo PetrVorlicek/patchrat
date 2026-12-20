@@ -33,7 +33,8 @@ Each person (or each repository) has their own profile.
   the network only while a command you started downloads from your sources. A
   test (`cmd/patchrat/guard_test.go`) fails if code that could break this is
   added.
-- **Minimal.** One binary, plain files, few dependencies.
+- **Minimal.** One binary, plain files, three direct dependencies (cobra,
+  toml, x/term).
 - **Yours to change.** Sources are plain TOML files. The built-in ones are
   ordinary files too: read, edit, disable or delete them, and add your own.
 - **Made for scripts and agents too.** Every command takes `--json`.
@@ -57,6 +58,16 @@ It never looks back more than 7 days. To look again without changing that:
 `patchrat check --all` or `patchrat check --since 3d`.
 
 Exit codes of `check`: `0` nothing new, `10` new findings, `1` error.
+
+### Pick interactively
+
+```sh
+patchrat tui
+```
+
+Four tabs (Systems, Products, Sources, Filters), `/` to search, space to
+toggle, `s` to save, and a live preview of how many findings your choices give
+for the last 7 days. It edits the same files as the commands below.
 
 ### The profile
 
@@ -181,7 +192,7 @@ To uninstall, delete that folder and the `patchrat` binary.
 2. **Profile and `check`** (done).
 3. **Agent-friendly CLI**: `search`, `profile`, `explain`, JSON, exit codes,
    `SKILL.md` (done).
-4. **TUI**: search, pick and filter what you run.
+4. **TUI**: search, pick and filter what you run (done).
 5. **Outputs**: Slack and email (secrets only from environment variables),
    optional RSS file.
 6. **`scan`**: reads installed packages on the machine you run it on. Only

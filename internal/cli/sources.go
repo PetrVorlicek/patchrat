@@ -1,12 +1,10 @@
 package cli
 
 import (
-	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -141,8 +139,6 @@ again once removed; use "source disable" to only switch one off.`,
 	}
 }
 
-var enabledRx = regexp.MustCompile(`(?m)^enabled\s*=\s*(true|false)[ \t]*$`)
-
 func sourceToggleCmd(a *app, on bool) *cobra.Command {
 	verb := "disable"
 	if on {
@@ -161,22 +157,8 @@ func sourceToggleCmd(a *app, on bool) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			path := filepath.Join(store.SourcesDir(a.home), s.Name+".toml")
-			b, err := os.ReadFile(path)
-			if err != nil {
+			if err := source.SetEnabled(store.SourcesDir(a.home), s.Name, on); err != nil {
 				return err
-			}
-			line := fmt.Sprintf("enabled = %t", on)
-			if enabledRx.Match(b) {
-				b = enabledRx.ReplaceAll(b, []byte(line))
-			} else {
-				b = append(append(b, '\n'), line+"\n"...)
-			}
-			if err := os.WriteFile(path, b, 0o644); err != nil {
-				return err
-			}
-			if _, err := source.LoadFile(path); err != nil {
-				return errors.Join(errors.New("file no longer valid after edit"), err)
 			}
 			return a.emit(map[string]any{"name": s.Name, "enabled": on}, func(w io.Writer) {
 				fmt.Fprintf(w, "%s %sd.\n", s.Name, verb)

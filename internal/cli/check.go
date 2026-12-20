@@ -49,10 +49,14 @@ func (a *app) aliases() (profile.Aliases, error) {
 // cached returns the cached items of enabled sources and every CVE known to
 // be exploited.
 func (a *app) cached(all []source.Source) ([]source.Item, map[string]bool, error) {
+	return a.cachedFrom(all, false)
+}
+
+func (a *app) cachedFrom(all []source.Source, includeDisabled bool) ([]source.Item, map[string]bool, error) {
 	var items []source.Item
 	exploited := map[string]bool{}
 	for _, s := range all {
-		if !s.Enabled {
+		if !s.Enabled && !includeDisabled {
 			continue
 		}
 		c, err := store.LoadCache(a.home, s.Name)

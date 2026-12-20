@@ -126,6 +126,28 @@ func Save(dir string, s Source) error {
 	return os.WriteFile(filepath.Join(dir, s.Name+".toml"), buf.Bytes(), 0o644)
 }
 
+var enabledRx = regexp.MustCompile(`(?m)^enabled\s*=\s*(true|false)[ \t]*$`)
+
+// SetEnabled switches a source file on or off, keeping its comments.
+func SetEnabled(dir, name string, on bool) error {
+	path := filepath.Join(dir, name+".toml")
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	line := fmt.Sprintf("enabled = %t", on)
+	if enabledRx.Match(b) {
+		b = enabledRx.ReplaceAll(b, []byte(line))
+	} else {
+		b = append(append(b, '\n'), line+"\n"...)
+	}
+	if err := os.WriteFile(path, b, 0o644); err != nil {
+		return err
+	}
+	_, err = LoadFile(path)
+	return err
+}
+
 // Find returns the source called name.
 func Find(sources []Source, name string) (Source, error) {
 	for _, s := range sources {

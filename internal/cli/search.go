@@ -44,14 +44,9 @@ func candidates(aliases profile.Aliases, items []source.Item) []Candidate {
 		al := aliases[n]
 		out = append(out, Candidate{"product", n, "packages " + strings.Join(al.Packages, " ") + "; keywords " + strings.Join(al.Keywords, ", ")})
 	}
-	systems, packages := map[string]bool{}, map[string]map[string]bool{}
+	packages := map[string]map[string]bool{}
 	for _, it := range items {
 		for _, a := range it.Affected {
-			for _, e := range ecoToSystem {
-				if m := e.rx.FindStringSubmatch(a.Ecosystem); m != nil {
-					systems[e.format(m)] = true
-				}
-			}
 			name := a.Package
 			if a.Vendor != "" {
 				name = a.Vendor + " " + a.Package
@@ -62,7 +57,7 @@ func candidates(aliases profile.Aliases, items []source.Item) []Candidate {
 			packages[name][it.Source] = true
 		}
 	}
-	for _, s := range sortedKeys(systems) {
+	for _, s := range systemCandidates(items) {
 		out = append(out, Candidate{"system", s, "advisories cached for this release"})
 	}
 	for _, p := range sortedKeys(packages) {
@@ -72,6 +67,21 @@ func candidates(aliases profile.Aliases, items []source.Item) []Candidate {
 		out = append(out, Candidate{"package", strings.ToLower(p), "seen in " + strings.Join(sortedKeys(packages[p]), ", ")})
 	}
 	return out
+}
+
+// systemCandidates lists the distro releases that cached advisories are for.
+func systemCandidates(items []source.Item) []string {
+	systems := map[string]bool{}
+	for _, it := range items {
+		for _, a := range it.Affected {
+			for _, e := range ecoToSystem {
+				if m := e.rx.FindStringSubmatch(a.Ecosystem); m != nil {
+					systems[e.format(m)] = true
+				}
+			}
+		}
+	}
+	return sortedKeys(systems)
 }
 
 func sortedKeys[V any](m map[string]V) []string {
