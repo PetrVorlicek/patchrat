@@ -71,6 +71,13 @@ patchrat source test <name> --json   # fetch once, save nothing
 patchrat source disable <name> --json
 ```
 
+## Notifications
+
+`patchrat notify --help` explains Slack, email and RSS setup;
+`patchrat notify test --json` sends a test message to each configured channel.
+Settings: `patchrat profile set notify.slack true`,
+`notify.email a@b.c,d@e.f`, `notify.rss_file <path>`.
+
 ## Rules
 
 - Do not run `patchrat scan` unless the user asks for it. It reads the

@@ -191,7 +191,7 @@ func checkCmd(a *app) *cobra.Command {
 				rep.Quiet = []string{}
 			}
 
-			if rep.New > 0 && !dryRun && !review && !noNotify {
+			if !dryRun && !review && !noNotify {
 				rep.Warnings = append(rep.Warnings, a.notify(cmd, prof, rep, findings)...)
 			}
 			if err := a.emit(rep, rep.Text); err != nil {

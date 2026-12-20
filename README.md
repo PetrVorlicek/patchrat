@@ -101,17 +101,38 @@ Which profile: `--profile <file>`, else `$PATCHRAT_PROFILE`, else
 `./patchrat.toml` if it exists (so a repository can carry its own), else
 `<home>/profile.toml`.
 
+### Slack, email and RSS
+
+`check` can also send new findings elsewhere. Secrets are read only from
+environment variables; patchrat never stores them.
+
+```sh
+patchrat profile set notify.slack true
+export PATCHRAT_SLACK_WEBHOOK=https://hooks.slack.com/services/...
+
+patchrat profile set notify.email you@example.com,friend@example.com
+export PATCHRAT_SMTP_HOST=smtp.example.com PATCHRAT_SMTP_PORT=587
+export PATCHRAT_SMTP_USER=... PATCHRAT_SMTP_PASSWORD=... PATCHRAT_SMTP_FROM=patchrat@example.com
+
+patchrat profile set notify.rss_file ~/public/patchrat.xml   # Atom file, last 7 days
+
+patchrat notify test        # send a test message to each channel
+```
+
+Slack and email are sent only when there is something new. A channel that
+fails becomes a warning in the report; it never stops the check.
+
 ### Daily runs
 
 patchrat never schedules itself. If you want a daily check, add a line to your
 own crontab (`crontab -e`):
 
 ```cron
-17 7 * * * patchrat check
+PATCHRAT_SLACK_WEBHOOK=https://hooks.slack.com/services/...
+17 7 * * * patchrat check >/dev/null
 ```
 
-cron mails you the output if your system is set up for it. Remove the line to
-stop.
+Remove the line to stop.
 
 ## Sources
 
@@ -193,8 +214,7 @@ To uninstall, delete that folder and the `patchrat` binary.
 3. **Agent-friendly CLI**: `search`, `profile`, `explain`, JSON, exit codes,
    `SKILL.md` (done).
 4. **TUI**: search, pick and filter what you run (done).
-5. **Outputs**: Slack and email (secrets only from environment variables),
-   optional RSS file.
+5. **Outputs**: Slack, email, Atom file (done).
 6. **`scan`**: reads installed packages on the machine you run it on. Only
    when you run it, never automatically.
 

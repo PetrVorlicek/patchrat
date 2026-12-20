@@ -97,7 +97,7 @@ func New(out io.Writer) *cobra.Command {
 	root.PersistentFlags().StringVar(&homeFlag, "home", "", "folder for all patchrat files (default $"+store.EnvHome+", else ~/.config/patchrat)")
 	root.PersistentFlags().BoolVar(&a.asJSON, "json", false, "print one JSON document on stdout (for scripts and agents)")
 	root.PersistentFlags().StringVar(&a.profileFlag, "profile", "", "profile file (default $"+envProfile+", else ./patchrat.toml if present, else <home>/profile.toml)")
-	root.AddCommand(checkCmd(a), profileCmd(a), tuiCmd(a), searchCmd(a), explainCmd(a), syncCmd(a), sourceCmd(a), homeCmd(a))
+	root.AddCommand(checkCmd(a), profileCmd(a), tuiCmd(a), searchCmd(a), explainCmd(a), notifyCmd(a), syncCmd(a), sourceCmd(a), homeCmd(a))
 	return root
 }
 

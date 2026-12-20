@@ -116,3 +116,29 @@ func TestParseSince(t *testing.T) {
 		t.Error("bad --since accepted")
 	}
 }
+
+func TestCheckWritesRSSFileAndNotifyTest(t *testing.T) {
+	home := offlineHome(t, kevJSON("OpenBSD/OpenSSH"))
+	feed := filepath.Join(t.TempDir(), "feed.xml")
+	run(t, home, "profile", "add", "openssh")
+	if _, err := run(t, home, "profile", "set", "notify.rss_file", feed); err != nil {
+		t.Fatal(err)
+	}
+	run(t, home, "check")
+	b, err := os.ReadFile(feed)
+	if err != nil || !strings.Contains(string(b), "[EXPLOITED] openssh") {
+		t.Fatalf("rss file: %v\n%s", err, b)
+	}
+	out, err := run(t, home, "notify", "test", "--json")
+	if err != nil || !strings.Contains(out, `"rss_file": "ok"`) {
+		t.Fatalf("notify test: %v %s", err, out)
+	}
+	// --all is a review: it must not try to notify (Slack has no webhook here).
+	t.Setenv("PATCHRAT_SLACK_WEBHOOK", "")
+	run(t, home, "profile", "set", "notify.slack", "true")
+	run(t, home, "profile", "unmute", "x")
+	out, _ = run(t, home, "check", "--all", "--no-sync")
+	if strings.Contains(out, "warning") {
+		t.Errorf("--all must not notify: %s", out)
+	}
+}
