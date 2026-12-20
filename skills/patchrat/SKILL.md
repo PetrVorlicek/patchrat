@@ -22,7 +22,8 @@ patchrat check --json
 - `groups` is ordered most urgent first. Each group has `name` (product or
   package), `exploited`, `severity`, `collapsed` and `findings`.
 - A finding has `id`, `title`, `date`, `severity`, `exploited`, `fixes`
-  (`"<system> <package> <fixed version>"`), `cves`, `url`, `why`.
+  (`"<system> <package> <fixed version>"`, ending in `(Ubuntu Pro)` when the
+  fix needs a Pro subscription), `cves`, `url`, `why`.
 - `warnings` lists sources that failed to sync; mention them.
 - `quiet` lists products with nothing new.
 
@@ -81,8 +82,12 @@ Settings: `patchrat profile set notify.slack true`,
 ## Rules
 
 - Do not run `patchrat scan` unless the user asks for it. It reads the
-  installed packages of the machine it runs on; `--apply` writes them into the
-  profile.
+  installed packages of the machine it runs on (`scan --json` shows them and
+  saves nothing); `scan --apply` records them in the profile, after which
+  `check` hides advisories whose fix is already installed. On SUSE, the user
+  pipes in `rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE} %{SOURCERPM}\n'`
+  with `--rpm-list -`. Recorded versions are a snapshot; suggest
+  `scan --apply` again after upgrades.
 - Do not set up cron jobs or other schedules unless the user asks. If they
   do, it is their own crontab line, e.g. `17 7 * * * patchrat check`.
 - Never put webhook URLs or passwords in the profile; they belong in the

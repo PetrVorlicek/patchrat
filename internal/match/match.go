@@ -58,7 +58,9 @@ func All(in Input) []Finding {
 	}
 	inventory := map[string]bool{} // "system|package"
 	for _, pk := range p.Packages {
-		inventory[pk.System+"|"+pk.Name] = true
+		if sys, err := profile.ParseSystem(pk.System); err == nil {
+			inventory[sys.String()+"|"+pk.Name] = true
+		}
 	}
 	minLevel := ParseLevel(p.Filters.MinSeverity)
 
@@ -217,6 +219,9 @@ func fixLines(a source.Affected, systems []string, installed func(system, pkg, f
 		l := s + " " + a.Package
 		if fixed != "" {
 			l += " " + fixed
+		}
+		if strings.Contains(a.Ecosystem, ":Pro:") {
+			l += " (Ubuntu Pro)" // the fix comes only with a Pro subscription
 		}
 		lines = append(lines, l)
 	}

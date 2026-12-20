@@ -101,6 +101,34 @@ Which profile: `--profile <file>`, else `$PATCHRAT_PROFILE`, else
 `./patchrat.toml` if it exists (so a repository can carry its own), else
 `<home>/profile.toml`.
 
+### Installed packages (`scan`, only when you run it)
+
+Instead of naming products, you can record what a machine has installed.
+`scan` runs only when you type it. It reads local files (`/etc/os-release`,
+`/var/lib/dpkg/status`), starts no programs, uses no network, and changes
+nothing unless you add `--apply`.
+
+```sh
+patchrat scan            # show the release, package count, matching products
+patchrat scan --apply    # record release + package versions in the profile
+
+# SUSE / openSUSE: patchrat does not run rpm, you pipe its list in
+rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE} %{SOURCERPM}\n' | patchrat scan --rpm-list - --apply
+
+patchrat scan --root /mnt/vm-disk   # a mounted disk or an unpacked image
+```
+
+With recorded versions, `check` reports advisories for every installed
+package and hides the ones whose fixed version you already have (dpkg and rpm
+version rules). Fixes that need an Ubuntu Pro subscription are marked
+`(Ubuntu Pro)`. The versions are a snapshot: run `scan --apply` again after
+upgrading. `profile rm <system>` also forgets that system's packages.
+
+`scan` covers distro packages only. For language packages (npm, pip, Go
+modules) and container images, use a lockfile scanner like
+[osv-scanner](https://github.com/google/osv-scanner) or
+[trivy](https://github.com/aquasecurity/trivy).
+
 ### Slack, email and RSS
 
 `check` can also send new findings elsewhere. Secrets are read only from
@@ -215,8 +243,9 @@ To uninstall, delete that folder and the `patchrat` binary.
    `SKILL.md` (done).
 4. **TUI**: search, pick and filter what you run (done).
 5. **Outputs**: Slack, email, Atom file (done).
-6. **`scan`**: reads installed packages on the machine you run it on. Only
-   when you run it, never automatically.
+6. **`scan`**: records installed packages and versions of the machine you run
+   it on, so `check` hides what you have already patched. Only when you run
+   it, never automatically (done).
 
 ## How sync handles OSV
 

@@ -125,3 +125,14 @@ func TestCVSS3(t *testing.T) {
 		t.Error("level should be the highest")
 	}
 }
+
+func TestUbuntuProFixIsLabelled(t *testing.T) {
+	as, _ := profile.LoadAliases(filepath.Join(t.TempDir(), "a.toml"))
+	it := source.Item{Source: "ubuntu", ID: "USN-9-1", Published: day,
+		Affected: []source.Affected{{Ecosystem: "Ubuntu:Pro:24.04:LTS", Package: "redis", Fixed: []string{"5:7.0.15-1ubuntu0.24.04.6+esm1"}}}}
+	p := profile.Profile{Systems: []string{"ubuntu:24.04"}, Products: []string{"redis"}}
+	fs := All(Input{Profile: p, Aliases: as, Items: []source.Item{it}})
+	if len(fs) != 1 || fs[0].Fixes[0] != "ubuntu:24.04 redis 5:7.0.15-1ubuntu0.24.04.6+esm1 (Ubuntu Pro)" {
+		t.Fatalf("%+v", fs)
+	}
+}

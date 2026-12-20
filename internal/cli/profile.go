@@ -130,6 +130,9 @@ func profileAddCmd(a *app, add bool) *cobra.Command {
 					*target = append(*target, arg)
 				} else {
 					*target = slices.DeleteFunc(*target, func(s string) bool { return s == arg })
+					if target == &p.Systems { // and the packages scan recorded for it
+						p.Packages = slices.DeleteFunc(p.Packages, func(pk profile.Package) bool { return pk.System == arg })
+					}
 				}
 			}
 			if err := profile.Save(path, p); err != nil {

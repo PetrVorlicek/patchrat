@@ -31,10 +31,12 @@ Start:
   patchrat check
 
 Or pick things interactively: patchrat tui
+Or record what this machine has installed: patchrat scan (see its --help)
 
 patchrat NEVER runs in the background. Every command does its job and exits.
 There is no daemon, no service, no scheduled job, no auto-update and no
-telemetry. It uses the network only while a command you started downloads
+telemetry. Even scan, which reads installed packages, runs only when you run
+it. patchrat uses the network only while a command you started downloads
 from your sources. For a daily run, add a cron line yourself (see README).
 
 All files live in one folder (see "patchrat home"). Delete it to remove every
@@ -97,7 +99,7 @@ func New(out io.Writer) *cobra.Command {
 	root.PersistentFlags().StringVar(&homeFlag, "home", "", "folder for all patchrat files (default $"+store.EnvHome+", else ~/.config/patchrat)")
 	root.PersistentFlags().BoolVar(&a.asJSON, "json", false, "print one JSON document on stdout (for scripts and agents)")
 	root.PersistentFlags().StringVar(&a.profileFlag, "profile", "", "profile file (default $"+envProfile+", else ./patchrat.toml if present, else <home>/profile.toml)")
-	root.AddCommand(checkCmd(a), profileCmd(a), tuiCmd(a), searchCmd(a), explainCmd(a), notifyCmd(a), syncCmd(a), sourceCmd(a), homeCmd(a))
+	root.AddCommand(checkCmd(a), profileCmd(a), tuiCmd(a), searchCmd(a), explainCmd(a), notifyCmd(a), scanCmd(a), syncCmd(a), sourceCmd(a), homeCmd(a))
 	return root
 }
 
